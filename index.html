@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài Chính Tiền Tệ</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-dark: #0a2540;
+      --bg-mid: #0f3b6e;
+      --bg-light: #1565c0;
+      --card-bg: #ffffff;
+      --card-border: #bfdbfe;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --correct-text: #14532d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #ef4444;
+      --wrong-text: #7f1d1d;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px rgba(5, 20, 45, 0.28);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-mid) 52%, var(--bg-light) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 16px 12px 48px;
+    }
+
+    /* ==========================================================================
+       2. HEADER & HERO TITLE
+       ========================================================================== */
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero-header {
+      text-align: center;
+      padding: 20px 12px 24px;
+    }
+
+    .hero-title {
+      color: #ffffff;
+      font-size: clamp(1.7rem, 4.2vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================================
+       3. CONTROL BAR & STATUS BAR
+       ========================================================================== */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .mode-select {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 260px;
+      max-width: 100%;
+      outline: none;
+    }
+
+    .mode-select:focus {
+      box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.55);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #0f3b6e;
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-light:hover {
+      background: #eff6ff;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-warning {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .btn-warning:hover {
+      background: #c2410c;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-blue { color: #1d4ed8; }
+    .stat-green { color: #16a34a; }
+    .stat-red { color: #dc2626; }
+    .stat-navy { color: #0a2540; }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE (QUESTION CARD + QUESTION MAP)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .q-badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .q-chapter {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .q-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* Diagram Container */
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 18px;
+      text-align: center;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow-x: auto;
+    }
+
+    .diagram-box:hover {
+      border-color: #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .diagram-box img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-hint {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* Options List */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-content {
+      flex: 1;
+      line-height: 1.45;
+    }
+
+    .option-icon {
+      flex-shrink: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: none;
+    }
+
+    /* Correct & Wrong States */
+    .option-btn.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-correct .option-icon {
+      display: inline;
+      color: #16a34a;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 700;
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong .option-icon {
+      display: inline;
+      color: #dc2626;
+    }
+
+    /* Explanation Box */
+    .explanation-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: #f0f9ff;
+      border-left: 5px solid #0284c7;
+      border-top: 1px solid #bae6fd;
+      border-right: 1px solid #bae6fd;
+      border-bottom: 1px solid #bae6fd;
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .explanation-box.show {
+      display: block;
+    }
+
+    .explanation-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .explanation-text {
+      font-size: 0.96rem;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Question Map Sidebar */
+    .map-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      position: sticky;
+      top: 16px;
+    }
+
+    .map-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0a2540;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .map-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .map-btn:hover {
+      border-color: #2563eb;
+    }
+
+    .map-btn.current {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+    }
+
+    .map-btn.correct {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .map-btn.wrong {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       5. SUMMARY SCREEN & MODALS
+       ========================================================================== */
+    .summary-card {
+      display: none;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .summary-card.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .summary-score {
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: #1d4ed8;
+      margin: 10px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 47, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .import-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .import-status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .import-status.success {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .import-status.error {
+      display: block;
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE DESIGN
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .map-card {
+        position: static;
+      }
+      .map-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .status-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        padding: 16px;
+      }
+      .map-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- PHẦN HỌA TIẾT ĐẦU TRANG -->
+    <header class="hero-header">
+      <h1 class="hero-title">ANH TOÀN ƠI ANH ĐẸP TRAI QUÁ</h1>
+    </header>
+
+    <!-- THANH ĐIỀU KHIỂN CHẾ ĐỘ ÔN THI -->
+    <section class="control-bar" aria-label="Điều khiển đề thi">
+      <select id="chapterSelect" class="mode-select" aria-label="Chọn chương ôn thi">
+        <option value="all">Tất cả 5 chương TCTT (100 câu)</option>
+        <option value="ch1">Chương 1: Tổng quan Tài chính - Tiền tệ (10 câu)</option>
+        <option value="ch2">Chương 2: Ngân sách Nhà nước (25 câu)</option>
+        <option value="ch3">Chương 3: Tiền tệ, Lạm phát &amp; CSTT (26 câu)</option>
+        <option value="ch5">Chương 5: Tài chính Doanh nghiệp (25 câu)</option>
+        <option value="ch6">Chương 6: Tài chính Quốc tế (14 câu)</option>
+        <option value="custom">Câu hỏi tự thêm của tôi</option>
+      </select>
+      <select id="countSelect" class="mode-select" style="min-width: 155px;" aria-label="Chọn số lượng câu">
+        <option value="all">Tất cả câu</option>
+        <option value="10">Đề 10 câu</option>
+        <option value="20">Đề 20 câu</option>
+        <option value="30">Đề 30 câu</option>
+        <option value="50">Đề 50 câu</option>
+        <option value="100">Đề 100 câu</option>
+      </select>
+      <button id="btnShuffle" class="btn btn-light" type="button">🔀 Trộn đề mới</button>
+      <button id="btnOpenImport" class="btn btn-primary" type="button">➕ Thêm / Nhập câu hỏi</button>
+      <button id="btnFinish" class="btn btn-success" type="button">📊 Tổng kết</button>
+    </section>
+
+    <!-- THANH TRẠNG THÁI -->
+    <section class="status-bar" aria-label="Thống kê làm bài">
+      <div class="stat-card">
+        <div class="stat-label">Câu hiện tại</div>
+        <div id="statProgress" class="stat-value stat-blue">1 / 100</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trả lời đúng</div>
+        <div id="statCorrect" class="stat-value stat-green">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trả lời sai</div>
+        <div id="statWrong" class="stat-value stat-red">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Điểm (thang 10)</div>
+        <div id="statScore" class="stat-value stat-navy">0.00</div>
+      </div>
+    </section>
+
+    <!-- KHU VỰC LÀM BÀI CHÍNH -->
+    <main id="quizWorkspace" class="workspace">
+      <!-- KHUNG CÂU HỎI -->
+      <article class="card">
+        <div class="q-meta">
+          <span id="qBadge" class="q-badge">Câu 1 / 100</span>
+          <span id="qChapter" class="q-chapter">Chương 1</span>
+        </div>
+
+        <h2 id="qText" class="q-text"></h2>
+
+        <!-- HÌNH ẢNH MINH HỌA (CHỈ HIỆN KHI CÂU HỎI CÓ ẢNH TỰ THÊM) -->
+        <div id="diagramBox" class="diagram-box" style="display: none;" title="Bấm để phóng to">
+          <div id="diagramContent"></div>
+          <div class="diagram-hint">🔍 Bấm vào hình vẽ để phóng to chi tiết</div>
+        </div>
+
+        <!-- DANH SÁCH ĐÁP ÁN -->
+        <div id="optionsList" class="options-list"></div>
+
+        <!-- KHUNG GIẢI THÍCH ĐÁP ÁN -->
+        <div id="explanationBox" class="explanation-box">
+          <div class="explanation-title">💡 Giải thích chi tiết</div>
+          <div id="explanationText" class="explanation-text"></div>
+        </div>
+
+        <!-- ĐIỀU HƯỚNG CÂU TRƯỚC / CÂU TIẾP THEO -->
+        <div class="nav-actions">
+          <button id="btnPrev" class="btn btn-light" type="button">← Câu trước</button>
+          <button id="btnNext" class="btn btn-primary" type="button">Câu tiếp theo →</button>
+        </div>
+      </article>
+
+      <!-- BẢN ĐỒ CÂU HỎI -->
+      <aside class="map-card" aria-label="Bản đồ câu hỏi">
+        <div class="map-title">
+          <span>📋 Danh sách câu</span>
+          <span id="mapAnsweredCount" style="font-size: 0.8rem; color: #1d4ed8;">0/100 đã làm</span>
+        </div>
+        <div id="mapGrid" class="map-grid"></div>
+        <div class="map-legend">
+          <span class="legend-item"><span class="dot" style="background:#2563eb;"></span> Đang xem</span>
+          <span class="legend-item"><span class="dot" style="background:#22c55e;"></span> Đúng</span>
+          <span class="legend-item"><span class="dot" style="background:#ef4444;"></span> Sai</span>
+          <span class="legend-item"><span class="dot" style="background:#cbd5e1;"></span> Chưa làm</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MÀN HÌNH TỔNG KẾT -->
+    <section id="summaryCard" class="card summary-card" aria-label="Kết quả bài thi">
+      <h2 style="font-size: 1.5rem; font-weight: 900; color: #0a2540;">KẾT QUẢ BÀI ÔN THI</h2>
+      <div id="summaryScore" class="summary-score">0.00 / 10</div>
+      <p id="summaryMessage" style="font-size: 1rem; color: #334155; font-weight: 600;"></p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="stat-label">Tổng số câu</div>
+          <div id="sumTotal" class="stat-value stat-blue">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="stat-label">Số câu đúng</div>
+          <div id="sumCorrect" class="stat-value stat-green">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="stat-label">Số câu sai</div>
+          <div id="sumWrong" class="stat-value stat-red">0</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button id="btnReviewWrong" class="btn btn-warning" type="button">🔁 Ôn lại các câu sai</button>
+        <button id="btnNewQuiz" class="btn btn-primary" type="button">🔀 Làm đề mới</button>
+        <button id="btnBackQuiz" class="btn btn-light" type="button">← Quay lại xem bài</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL PHÓNG TO ẢNH -->
+  <div id="zoomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Phóng to hình minh họa">
+    <div class="modal-content">
+      <button id="btnCloseModal" class="modal-close" type="button">✕ Đóng</button>
+      <div id="modalSvgWrap" class="modal-svg-wrap"></div>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / NHẬP CÂU HỎI -->
+  <div id="importModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Thêm hoặc nhập câu hỏi">
+    <div class="modal-content" style="max-width: 760px;">
+      <button id="btnCloseImport" class="modal-close" type="button">✕ Đóng</button>
+      <h2 style="font-size: 1.3rem; color: #0a2540; font-weight: 900; margin-bottom: 4px;">➕ THÊM / NHẬP CÂU HỎI MỚI</h2>
+      <p style="font-size: 0.88rem; color: #475569;">Tự động lọc trùng lặp &amp; lưu vĩnh viễn trên trình duyệt (localStorage). Hiện có <strong id="customCountBadge" style="color:#1d4ed8;">0</strong> câu hỏi tự thêm.</p>
+
+      <div class="import-tabs">
+        <button id="tabBulk" class="tab-btn active" type="button">📋 Dán hàng loạt (Đúng/Sai hoặc A/B/C/D)</button>
+        <button id="tabSingle" class="tab-btn" type="button">➕ Thêm 1 câu Đúng / Sai</button>
+      </div>
+
+      <!-- TAB 1: NHẬP HÀNG LOẠT -->
+      <div id="panelBulk">
+        <div class="form-group">
+          <label class="form-label" for="bulkChapter">Gán vào chương:</label>
+          <select id="bulkChapter" class="form-control">
+            <option value="ch1">Chương 1: Tổng quan Tài chính - Tiền tệ</option>
+            <option value="ch2">Chương 2: Ngân sách Nhà nước</option>
+            <option value="ch3">Chương 3: Tiền tệ, Lạm phát &amp; CSTT</option>
+            <option value="ch5">Chương 5: Tài chính Doanh nghiệp</option>
+            <option value="ch6">Chương 6: Tài chính Quốc tế</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bulkInput">Dán danh sách câu hỏi (cách nhau bởi 1 dòng trống):</label>
+          <textarea id="bulkInput" class="form-control" rows="9" placeholder="Mẫu Đúng/Sai:&#10;Câu: Lạm phát làm giảm sức mua của đồng tiền.&#10;Đáp án: Đ&#10;Giải thích: Khi mức giá chung tăng, mỗi đơn vị tiền mua được ít hàng hóa hơn.&#10;&#10;Hoặc mẫu trắc nghiệm 4 đáp án (A. / B. / C. / D. / Đáp án: A)."></textarea>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+          <button id="btnClearCustom" class="btn btn-light" type="button" style="color:#dc2626; border-color:#fca5a5;">🗑️ Xóa tất cả câu tự thêm</button>
+          <button id="btnImportBulk" class="btn btn-primary" type="button">💾 Nhập &amp; Lưu câu hỏi</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: THÊM 1 CÂU ĐÚNG / SAI -->
+      <div id="panelSingle" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="singleChapter">Chọn chương:</label>
+          <select id="singleChapter" class="form-control">
+            <option value="ch1">Chương 1: Tổng quan Tài chính - Tiền tệ</option>
+            <option value="ch2">Chương 2: Ngân sách Nhà nước</option>
+            <option value="ch3">Chương 3: Tiền tệ, Lạm phát &amp; CSTT</option>
+            <option value="ch5">Chương 5: Tài chính Doanh nghiệp</option>
+            <option value="ch6">Chương 6: Tài chính Quốc tế</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="singleText">Nội dung nhận định (Đúng / Sai):</label>
+          <textarea id="singleText" class="form-control" rows="3" placeholder="Nhập nội dung câu hỏi nhận định Đúng/Sai..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="singleImage">Ảnh minh họa (tùy chọn, PNG/JPG):</label>
+          <input id="singleImage" type="file" accept="image/*" class="form-control">
+        </div>
+        <div style="display:grid; grid-template-columns: 160px 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="singleCorrect">Đáp án đúng:</label>
+            <select id="singleCorrect" class="form-control">
+              <option value="true">Đúng (Đ)</option>
+              <option value="false">Sai (S)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="singleExp">Giải thích chi tiết:</label>
+            <input id="singleExp" class="form-control" type="text" placeholder="Nhập giải thích...">
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <button id="btnAddSingle" class="btn btn-primary" type="button">💾 Lưu câu hỏi này</button>
+        </div>
+      </div>
+
+      <div id="importStatus" class="import-status"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. DANH MỤC 5 CHƯƠNG TÀI CHÍNH - TIỀN TỆ & HÀM TẠO CÂU ĐÚNG/SAI
+       ========================================================================== */
+    const CHAPTER_NAMES = {
+      ch1: 'Chương 1: Tổng quan Tài chính - Tiền tệ',
+      ch2: 'Chương 2: Ngân sách Nhà nước',
+      ch3: 'Chương 3: Tiền tệ, Lạm phát & Chính sách tiền tệ',
+      ch5: 'Chương 5: Tài chính Doanh nghiệp',
+      ch6: 'Chương 6: Tài chính Quốc tế'
+    };
+
+    function tf(id, chapter, text, isTrue, explanation) {
+      return {
+        id,
+        chapter,
+        isTrueFalse: true,
+        text,
+        options: [
+          { letter: 'Đ', text: 'Đúng (Đ)', isCorrect: isTrue },
+          { letter: 'S', text: 'Sai (S)', isCorrect: !isTrue }
+        ],
+        explanation
+      };
+    }
+
+    /* ==========================================================================
+       2. NGÂN HÀNG 100 CÂU HỎI ĐÚNG / SAI TÀI CHÍNH - TIỀN TỆ (GỘP TỪ 2 FILE PDF)
+       ========================================================================== */
+    const DEFAULT_QUESTIONS = [
+      // ==================== CHƯƠNG 1: TỔNG QUAN TÀI CHÍNH - TIỀN TỆ (10 CÂU) ====================
+      tf(1, 'ch1',
+        'Nếu không có Nhà nước thì nền kinh tế sản xuất hàng hóa không thể phát triển được.',
+        true,
+        'Đáp án: Đúng (Đ) (theo đáp án Đ đỏ trong PDF 1). Để nền kinh tế sản xuất hàng hóa phát triển ổn định ở trình độ cao cần vai trò kiến tạo pháp lý, bảo vệ quyền sở hữu và quản lý tiền tệ của Nhà nước.'
+      ),
+      tf(2, 'ch1',
+        'Nhà nước và chính sách tài chính là 2 tiền đề ra đời của tài chính tiền tệ.',
+        false,
+        'Đáp án: Sai (S). Theo giáo trình chuẩn, 2 tiền đề khách quan làm ra đời tài chính là "Sản xuất hàng hóa - tiền tệ" và "Sự ra đời của Nhà nước" (chính sách tài chính chỉ xuất hiện sau khi có tài chính). Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(3, 'ch1',
+        'Phân phối lại là do Nhà nước sử dụng quyền lực chính trị của mình để yêu cầu các doanh nghiệp có lợi nhuận tốt phải chia sẻ với các doanh nghiệp có lợi nhuận kém hơn.',
+        false,
+        'Đáp án: Sai (S). Phân phối lại là quá trình tiếp tục phân phối các phần thu nhập cơ bản từ phân phối lần đầu nhằm đáp ứng nhu cầu tích lũy, tiêu dùng và điều tiết chung của xã hội (qua thuế, bảo hiểm, tín dụng...), không phải ép doanh nghiệp lãi chia trực tiếp cho doanh nghiệp lỗ.'
+      ),
+      tf(4, 'ch1',
+        'Phân phối lại chỉ được thực hiện sau phân phối lần đầu, không thể thực hiện song song.',
+        false,
+        'Đáp án: Sai (S). Trong thực tiễn hoạt động của nền kinh tế, phân phối lần đầu và phân phối lại có thể diễn ra đan xen, song song và tác động qua lại lẫn nhau.'
+      ),
+      tf(5, 'ch1',
+        'Phân phối lần đầu là khi Nhà nước phát hành tiền lần đầu ra công chúng.',
+        false,
+        'Đáp án: Sai (S). Phân phối lần đầu là quá trình phân phối giá trị sản phẩm xã hội mới tạo ra trong lĩnh vực sản xuất vật chất cho các chủ thể trực tiếp tham gia sản xuất (người lao động, chủ doanh nghiệp, chủ sở hữu vốn/đất đai, Nhà nước), không phải việc phát hành tiền.'
+      ),
+      tf(6, 'ch1',
+        'Chỉ có ai có quyền sở hữu mới được sử dụng nguồn tài chính.',
+        false,
+        'Đáp án: Sai (S). Quyền sở hữu và quyền sử dụng nguồn tài chính có thể tách rời nhau (ví dụ thông qua hoạt động tín dụng, cho vay hoặc cho thuê tài chính, người đi vay không sở hữu vốn nhưng vẫn được quyền sử dụng).'
+      ),
+      tf(7, 'ch1',
+        'Thị trường tài chính ngắn hạn bao giờ cũng rủi ro hơn thị trường tài chính dài hạn.',
+        false,
+        'Đáp án: Sai (S). Thị trường tài chính ngắn hạn (thị trường tiền tệ, kỳ hạn dưới 1 năm) có tính thanh khoản cao hơn và mức độ rủi ro thấp hơn so với thị trường tài chính dài hạn (thị trường vốn). Lưu ý: File PDF 1 đánh nhầm Đ.'
+      ),
+      tf(8, 'ch1',
+        'Cổ phiếu thuộc thị trường tiền tệ dài hạn.',
+        false,
+        'Đáp án: Sai (S). Thị trường tiền tệ là thị trường giao dịch các công cụ tài chính ngắn hạn (dưới 1 năm). Cổ phiếu là công cụ dài hạn nên thuộc thị trường vốn (thị trường chứng khoán).'
+      ),
+      tf(9, 'ch1',
+        'Thị trường phi chính thức hấp dẫn các nhà đầu tư không ưa thích rủi ro.',
+        false,
+        'Đáp án: Sai (S). Thị trường phi chính thức ít bị ràng buộc bởi các quy định quản lý chặt chẽ, thiếu minh bạch nên có mức độ rủi ro cao, không phù hợp với nhà đầu tư ngại rủi ro.'
+      ),
+      tf(10, 'ch1',
+        'Khi một doanh nghiệp phát hành thêm cổ phiếu mới để tăng vốn thì cổ phiếu thêm đó thuộc thị trường thứ cấp.',
+        false,
+        'Đáp án: Sai (S). Mọi đợt phát hành chứng khoán mới ra công chúng (kể cả phát hành thêm để tăng vốn điều lệ) đều thuộc thị trường sơ cấp; thị trường thứ cấp chỉ giao dịch đi bán lại các chứng khoán đã phát hành.'
+      ),
+
+      // ==================== CHƯƠNG 2: NGÂN SÁCH NHÀ NƯỚC (25 CÂU) ====================
+      tf(11, 'ch2',
+        'NSNN là quỹ tiền tệ chỉ hình thành từ nguồn thu từ dân chúng của 1 quốc gia.',
+        false,
+        'Đáp án: Sai (S). Nguồn thu NSNN không chỉ từ dân chúng mà còn từ các doanh nghiệp trong nước, doanh nghiệp FDI, hoạt động xuất nhập khẩu, thu từ tài sản/tài nguyên Nhà nước, viện trợ không hoàn lại của nước ngoài...'
+      ),
+      tf(12, 'ch2',
+        'NSNN so với các quỹ tiền tệ khác khác biệt ở chỗ mục tiêu của NSNN là vì cộng đồng còn các quỹ khác thì không có nghĩa vụ phải đóng góp cho cộng đồng.',
+        true,
+        'Đáp án: Đúng (Đ). NSNN hoạt động không vì mục tiêu lợi nhuận mà phục vụ lợi ích công cộng và các nhiệm vụ kinh tế - xã hội của toàn quốc gia.'
+      ),
+      tf(13, 'ch2',
+        'Nguyên tắc không hoàn trả trực tiếp của NSNN có nghĩa là mọi người không ai được hưởng lợi trực tiếp từ NSNN.',
+        false,
+        'Đáp án: Sai (S). Không hoàn trả trực tiếp nghĩa là khoản nộp vào NSNN (như thuế) không gắn với quyền được nhận lại một lợi ích vật chất tương xứng trực tiếp; người dân vẫn được thụ hưởng các dịch vụ công, hạ tầng, an sinh, trợ cấp từ NSNN.'
+      ),
+      tf(14, 'ch2',
+        'Cơ chế thị trường giúp các thành viên hoạt động tự phát và tạo ra nhiều sản phẩm, đây là điểm tích cực của nền kinh tế thị trường.',
+        false,
+        'Đáp án: Sai (S). Tính "tự phát" của cơ chế thị trường tiềm ẩn nguy cơ mất cân đối cung - cầu, khủng hoảng thừa/thiếu, ô nhiễm môi trường... nên đây là khuyết tật/hạn chế chứ không phải điểm tích cực.'
+      ),
+      tf(15, 'ch2',
+        'Cạnh tranh khiến các doanh nghiệp buộc phải thay đổi công nghệ, đây là điểm hạn chế của nền kinh tế thị trường.',
+        false,
+        'Đáp án: Sai (S). Cạnh tranh thúc đẩy doanh nghiệp đổi mới công nghệ, nâng cao năng suất và chất lượng sản phẩm là điểm tích cực (động lực phát triển) của nền kinh tế thị trường.'
+      ),
+      tf(16, 'ch2',
+        'Sự quá đa dạng hàng hoá khiến người tiêu dùng khó lựa chọn sản phẩm là nhược điểm của nền kinh tế thị trường.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ). Việc quá nhiều chủng loại hàng hóa, thông tin bất cân xứng có thể làm người tiêu dùng khó phân biệt chất lượng và dễ bị nhiễu khi ra quyết định.'
+      ),
+      tf(17, 'ch2',
+        'Độc quyền giúp tập trung nguồn lực và mang lại hiệu quả kinh tế theo quy mô.',
+        true,
+        'Đáp án: Đúng (Đ). Tuy độc quyền có thể gây hại cho cạnh tranh, nhưng ở một số ngành đặc thù (điện, nước, hạ tầng lớn), độc quyền giúp tập trung vốn lớn và khai thác lợi thế kinh tế theo quy mô.'
+      ),
+      tf(18, 'ch2',
+        'Phân hoá giàu nghèo càng tăng mạnh thì càng thúc đẩy người nghèo phấn đấu để giảm phân hoá.',
+        false,
+        'Đáp án: Sai (S). Phân hóa giàu nghèo quá sâu sắc dễ làm mất cơ hội tiếp cận giáo dục, y tế, vốn của người nghèo, gây bất ổn xã hội và khoét sâu khoảng cách giàu nghèo hơn chứ không tự làm giảm phân hóa.'
+      ),
+      tf(19, 'ch2',
+        'Tăng tỷ suất thuế GTGT sẽ làm tăng thu thường xuyên.',
+        true,
+        'Đáp án: Đúng (Đ). Thuế GTGT là khoản thu từ thuế — thuộc nhóm thu thường xuyên (thu trong cân đối) của NSNN.'
+      ),
+      tf(20, 'ch2',
+        'Tăng tỷ suất thuế GTGT sẽ không làm ảnh hưởng tới thu NS vì thuế GTGT là thuế gián thu.',
+        false,
+        'Đáp án: Sai (S). Thuế GTGT dù là thuế gián thu (cấu thành vào giá bán và người tiêu dùng chịu) nhưng vẫn nộp trực tiếp vào NSNN, nên thay đổi thuế suất sẽ ảnh hưởng trực tiếp đến số thu NSNN.'
+      ),
+      tf(21, 'ch2',
+        'Vay nợ không tính vào NSNN.',
+        false,
+        'Đáp án: Sai (S). Các khoản vay nợ (phát hành trái phiếu Chính phủ, vay nước ngoài) được hạch toán vào nguồn bù đắp bội chi trong cân đối NSNN (thu không thường xuyên).'
+      ),
+      tf(22, 'ch2',
+        'Thu từ bán tài nguyên sẽ làm tăng thu thường xuyên.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ theo phân loại nguồn thu từ khai thác/bán tài nguyên khoáng sản, dầu thô trong ngân hàng câu hỏi môn học).'
+      ),
+      tf(23, 'ch2',
+        'Nhà nước tăng thuế TNDN trong vài năm rồi quay lại về mức ban đầu sẽ làm tăng thu không thường xuyên.',
+        false,
+        'Đáp án: Sai (S). Thuế TNDN về bản chất luôn thuộc nhóm thu thường xuyên của NSNN, không phụ thuộc vào việc điều chỉnh thuế suất trong một vài năm.'
+      ),
+      tf(24, 'ch2',
+        'Các khoản mà năm nào cũng nộp vào ngân sách như lãi từ các doanh nghiệp Nhà nước là thu thường xuyên.',
+        false,
+        'Đáp án: Sai (S). Lợi nhuận từ doanh nghiệp Nhà nước phụ thuộc kết quả kinh doanh hàng năm (có năm lãi, năm lỗ), không mang tính bắt buộc cố định như thuế, phí nên được xếp vào thu không thường xuyên (theo cả 2 file PDF).'
+      ),
+      tf(25, 'ch2',
+        'Thuế mang tính đối trả và hoàn trả trực tiếp.',
+        false,
+        'Đáp án: Sai (S). Đặc trưng cốt lõi của thuế là tính bắt buộc bằng pháp luật và KHÔNG mang tính hoàn trả trực tiếp cho người nộp thuế.'
+      ),
+      tf(26, 'ch2',
+        'Phí và lệ phí đều mang tính đối trả và hoàn trả trực tiếp.',
+        true,
+        'Đáp án: Đúng (Đ). Người nộp phí và lệ phí nhận lại trực tiếp một dịch vụ công hoặc công việc quản lý hành chính cụ thể từ cơ quan Nhà nước.'
+      ),
+      tf(27, 'ch2',
+        'Thuế giá trị gia tăng là thuế gián thu, người nộp thuế và người đóng thuế là 2 người khác nhau.',
+        false,
+        'Đáp án: Sai (S). Trong thuế gián thu (như GTGT), người nộp thuế (người đóng thuế - doanh nghiệp) và người CHỊU thuế (người tiêu dùng) mới là 2 chủ thể khác nhau; "người nộp thuế" và "người đóng thuế" thực chất là cùng 1 người.'
+      ),
+      tf(28, 'ch2',
+        'Thuế thu nhập DN là thuế trực thu, người đóng thuế và người chịu thuế là 1 người.',
+        false,
+        'Đáp án: Sai (S) (cả 2 file PDF đều chốt S — lưu ý bẫy câu chữ: đối tượng nộp và chịu thuế TNDN là một tổ chức/pháp nhân doanh nghiệp, và trên thực tế doanh nghiệp vẫn có thể chuyển một phần gánh nặng thuế vào giá bán sản phẩm).'
+      ),
+      tf(29, 'ch2',
+        'Chi thường chiếm tỷ trọng lớn nhất trong thời kỳ 1 quốc gia có lương thực cạn kiệt là chi phí đầu tư phát triển hệ thống sản xuất của nền kinh tế.',
+        true,
+        'Đáp án: Đúng (Đ). Trong giai đoạn thiếu hụt lương thực nghiêm trọng, việc ưu tiên nguồn lực đầu tư khôi phục và phát triển sản xuất để đảm bảo an ninh lương thực bền vững là trọng tâm (cả 2 file PDF chốt Đ).'
+      ),
+      tf(30, 'ch2',
+        'Chi thường chiếm tỷ trọng lớn nhất trong thời kỳ 1 quốc gia có lương thực cạn kiệt là chi phúc lợi xã hội.',
+        false,
+        'Đáp án: Sai (S). Khi lương thực cạn kiệt, ngân sách phải ưu tiên đầu tư phát triển sản xuất và bảo đảm nguồn cung thiết yếu hơn là chi phúc lợi xã hội chiếm tỷ trọng lớn nhất.'
+      ),
+      tf(31, 'ch2',
+        'Bội chi NS sẽ tăng khi Nhà nước giảm tỷ suất thuế TNDN.',
+        true,
+        'Đáp án: Đúng (Đ). Khi các yếu tố khác không đổi, giảm thuế suất TNDN làm giảm nguồn thu NSNN trong khi chi ngân sách chưa giảm, dẫn đến tăng bội chi.'
+      ),
+      tf(32, 'ch2',
+        'Bội chi NS sẽ giảm khi Nhà nước tăng vay nợ.',
+        false,
+        'Đáp án: Sai (S). Vay nợ chỉ là nguồn tài trợ (bù đắp) cho khoản bội chi hiện tại chứ không làm giảm bội chi; thậm chí về sau nghĩa vụ trả gốc và lãi vay còn làm tăng gánh nặng chi ngân sách.'
+      ),
+      tf(33, 'ch2',
+        'Bội chi NSNN sẽ tăng khi sản xuất trầm lắng.',
+        true,
+        'Đáp án: Đúng (Đ). Khi sản xuất kinh doanh đình trệ, nguồn thu từ thuế giảm mạnh trong khi Nhà nước phải tăng chi hỗ trợ, kích cầu và trợ cấp xã hội, làm tăng bội chi NSNN.'
+      ),
+      tf(34, 'ch2',
+        'Khi xuất khẩu lao động tăng sẽ làm tăng thêm thu nhập nên bội chi sẽ giảm.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ). Xuất khẩu lao động mang lại nguồn kiều hối, cải thiện thu nhập, kích thích tiêu dùng và gián tiếp hỗ trợ tăng thu thuế, giảm áp lực chi an sinh.'
+      ),
+      tf(35, 'ch2',
+        'Thu hút tiền giấy nhàn rỗi từ lưu thông vào Nhà nước là giải pháp kiềm chế bội chi.',
+        false,
+        'Đáp án: Sai (S). Thu hút tiền nhàn rỗi (như phát hành trái phiếu, công trái) là biện pháp huy động vốn vay để BÙ ĐẮP bội chi hoặc kiềm chế lạm phát, không phải giải pháp gốc để giảm/kiềm chế bội chi (muốn kiềm chế bội chi phải tăng thu bền vững và tiết kiệm chi).'
+      ),
+
+      // ==================== CHƯƠNG 3: TIỀN TỆ, LẠM PHÁT & CSTT (26 CÂU) ====================
+      tf(36, 'ch3',
+        'Hoá tệ ở các vùng khác nhau sẽ rất khác nhau và trong cùng một vùng sẽ chỉ tồn tại được 1 loại hoá tệ.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Hóa tệ khác nhau theo đặc điểm từng vùng, nhưng trong cùng một vùng vẫn có thể tồn tại song song nhiều loại hóa tệ cùng lúc (như gia súc, muối, kim loại...). Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(37, 'ch3',
+        'Nếu ở một khu vực nào đó mà "lông gà" được nhiều người ưa thích và chấp nhận trong thanh toán thì "lông gà" sẽ được coi là hoá tệ.',
+        true,
+        'Đáp án: Đúng (Đ). Hóa tệ là bất kỳ hàng hóa thông thường nào được cộng đồng chấp nhận rộng rãi làm vật ngang giá chung trong trao đổi, thanh toán.'
+      ),
+      tf(38, 'ch3',
+        'Các đồng xu được làm từ kim loại nên gọi là hoá tệ.',
+        false,
+        'Đáp án: Sai (S) (câu chỉ có trong PDF 2). Đồng xu ngày nay có giá trị danh nghĩa lớn hơn rất nhiều so với giá trị kim loại đúc ra nó, được lưu thông nhờ luật định và tín nhiệm nên là tín tệ kim loại, không phải hóa tệ.'
+      ),
+      tf(39, 'ch3',
+        'Các đồng xu được lưu thông là nhờ vào tín nhiệm của người dân nên gọi là tín tệ.',
+        true,
+        'Đáp án: Đúng (Đ). Tiền xu ngày nay là tín tệ kim loại vì giá trị lưu thông dựa trên uy tín của Nhà nước và sự tín nhiệm của công chúng.'
+      ),
+      tf(40, 'ch3',
+        'Ngân phiếu, cũng như tiền giấy, đều là tín tệ.',
+        true,
+        'Đáp án: Đúng (Đ). Cả tiền giấy và ngân phiếu đều không có giá trị nội tại tương xứng với mệnh giá mà lưu thông dựa vào sự bảo đảm và tín nhiệm.'
+      ),
+      tf(41, 'ch3',
+        'Một sinh viên nợ tiền của cửa hàng cơm cũng hình thành nên tiền ghi sổ.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ theo cách tiếp cận rộng về ghi chép công nợ thanh toán bù trừ trong bài giảng).'
+      ),
+      tf(42, 'ch3',
+        'Khi một nền kinh tế sôi động lên nhưng tổng khối lượng hàng không đổi thì lưu thông tiền không đổi.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 1). Theo phương trình trao đổi M·V = P·Q, khi kinh tế sôi động lên, tốc độ lưu thông tiền (V) tăng hoặc mức giá (P) biến động nên lượng tiền cần thiết cho lưu thông thay đổi. Lưu ý: File PDF 2 đánh Đ.'
+      ),
+      tf(43, 'ch3',
+        'Khối lượng tiền và khối lượng hàng luôn luôn tỷ lệ thuận với nhau nếu tốc độ lưu thông giảm xuống.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 1). Theo M = (P·Q)/V, khối lượng tiền M chỉ tỷ lệ thuận thuần túy với khối lượng hàng Q khi cả mức giá P và tốc độ lưu thông V đều không đổi. Lưu ý: File PDF 2 đánh Đ.'
+      ),
+      tf(44, 'ch3',
+        'Nền kinh tế trầm lắng có khối lượng tiền không đổi thì khối lượng hàng lưu thông giảm xuống.',
+        true,
+        'Đáp án: Đúng (Đ). Khi nền kinh tế trầm lắng, tốc độ lưu thông tiền (V) giảm xuống; với M và mức giá ít đổi thì khối lượng hàng hóa giao dịch (Q = M·V/P) giảm theo.'
+      ),
+      tf(45, 'ch3',
+        'Nơi có phân hoá giàu nghèo mạnh hơn thường có tốc độ lưu chuyển tiền chậm hơn.',
+        true,
+        'Đáp án: Đúng (Đ). Người thu nhập rất cao có xu hướng tiết kiệm/tích lũy nhiều hơn là tiêu dùng hết ngay, còn người nghèo ít tiền để chi tiêu nên vòng quay tiền trong nền kinh tế chậm lại.'
+      ),
+      tf(46, 'ch3',
+        'Hệ thống tài chính ngân hàng có thể kìm hãm tốc độ lưu thông tiền.',
+        true,
+        'Đáp án: Đúng (Đ). Nếu hệ thống ngân hàng hoạt động kém hiệu quả, thủ tục thanh toán chậm trễ hoặc lãi suất huy động quá cao hút tiền vào gửi tiết kiệm sẽ làm chậm tốc độ lưu thông tiền.'
+      ),
+      tf(47, 'ch3',
+        'Lạm phát được cộng vào lãi suất danh nghĩa để tính lãi suất thực.',
+        false,
+        'Đáp án: Sai (S). Theo hiệu ứng Fisher: Lãi suất thực ≈ Lãi suất danh nghĩa TRỪ tỷ lệ lạm phát (phải trừ đi chứ không phải cộng vào).'
+      ),
+      tf(48, 'ch3',
+        'Lạm phát luôn là dấu hiệu xấu cho nền kinh tế.',
+        false,
+        'Đáp án: Sai (S). Lạm phát ở mức độ thấp, vừa phải và ổn định (lạm phát vừa phải khoảng 2–5%/năm) thường được xem là chất bôi trơn kích thích sản xuất, tiêu dùng và tăng trưởng kinh tế.'
+      ),
+      tf(49, 'ch3',
+        'Lạm phát làm người đi vay được lợi vì họ sẽ nhận được nhiều tiền hơn.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Người đi vay có thể được lợi khi lạm phát tăng ngoài dự kiến là do giá trị thực (sức mua) của số tiền phải trả nợ bị giảm đi, KHÔNG phải vì họ được nhận nhiều tiền hơn. Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(50, 'ch3',
+        'Lạm phát giảm làm thu nhập người dân tăng lên.',
+        false,
+        'Đáp án: Sai (S). Lạm phát giảm chỉ làm tốc độ mất giá của đồng tiền chậm lại (giữ sức mua tốt hơn), không trực tiếp làm tăng thu nhập danh nghĩa của người dân; thậm chí giảm phát còn có thể gây suy thoái và giảm thu nhập.'
+      ),
+      tf(51, 'ch3',
+        'Cung tiền lớn hơn cầu tiền dẫn đến lạm phát.',
+        true,
+        'Đáp án: Đúng (Đ) (theo PDF 1). Khi lượng tiền cung ứng vượt quá nhu cầu tiền thực tế của nền kinh tế, sức mua đồng tiền giảm và mặt bằng giá cả chung tăng lên, gây ra lạm phát. Lưu ý: File PDF 2 đánh S.'
+      ),
+      tf(52, 'ch3',
+        'Chính sách tiền tệ mở rộng sẽ hướng tới tạo công ăn việc làm và tỷ lệ thất nghiệp bằng 0.',
+        false,
+        'Đáp án: Sai (S). Chính sách tiền tệ mở rộng giúp kích thích kinh tế và giảm thất nghiệp, nhưng không bao giờ đưa tỷ lệ thất nghiệp về 0% (vì luôn tồn tại tỷ lệ thất nghiệp tự nhiên).'
+      ),
+      tf(53, 'ch3',
+        'Chính sách tiền tệ thắt chặt sẽ khiến người tiêu dùng tiêu dùng ít đi.',
+        true,
+        'Đáp án: Đúng (Đ). CSTT thắt chặt làm tăng lãi suất và thu hẹp tín dụng, khiến người dân có xu hướng gửi tiết kiệm nhiều hơn và hạn chế vay mượn tiêu dùng.'
+      ),
+      tf(54, 'ch3',
+        'Nghiệp vụ thị trường mở nghĩa là NHTW sẽ mở rộng cung tiền.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Nghiệp vụ thị trường mở (OMO) là việc NHTW mua hoặc bán giấy tờ có giá: mua vào để mở rộng cung tiền, còn bán ra để thu hẹp cung tiền (không phải lúc nào cũng mở rộng). Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(55, 'ch3',
+        'Nghiệp vụ thị trường mở nghĩa là NHTW mở cửa làm việc với các cá nhân trong nền kinh tế thông qua ngân hàng thương mại.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Trong nghiệp vụ thị trường mở, NHTW trực tiếp mua bán giấy tờ có giá với các tổ chức tín dụng (NHTM) là thành viên, không phải làm việc với cá nhân. Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(56, 'ch3',
+        'Lãi suất chiết khấu của NHTW tăng lên sẽ khiến lượng tiền cung ứng tăng lên.',
+        false,
+        'Đáp án: Sai (S). Tăng lãi suất chiết khấu làm chi phí vay vốn của các NHTM từ NHTW đắt hơn, khiến NHTM hạn chế vay và giảm cho vay ra nền kinh tế ⇒ cung tiền GIẢM.'
+      ),
+      tf(57, 'ch3',
+        'Lãi suất tái chiết khấu tăng lên giúp các doanh nghiệp dễ dàng có nguồn vốn để sản xuất kinh doanh.',
+        false,
+        'Đáp án: Sai (S). Lãi suất tái chiết khấu tăng sẽ kéo mặt bằng lãi suất cho vay trên thị trường tăng theo, khiến doanh nghiệp khó tiếp cận vốn hơn và chi phí vốn đắt hơn.'
+      ),
+      tf(58, 'ch3',
+        'Tỷ lệ dự trữ bắt buộc tăng lên làm cung tiền giảm xuống.',
+        true,
+        'Đáp án: Đúng (Đ). Khi tỷ lệ dự trữ bắt buộc tăng, các NHTM phải giữ lại nhiều tiền dự trữ hơn, làm giảm số nhân tiền và giảm lượng tiền có thể cho vay ⇒ cung tiền giảm.'
+      ),
+      tf(59, 'ch3',
+        'Tỷ lệ dự trữ bắt buộc tăng khiến lượng tiền trong lưu thông tăng lên.',
+        false,
+        'Đáp án: Sai (S). Tỷ lệ dự trữ bắt buộc tăng sẽ thu hẹp khả năng tạo tiền của hệ thống NHTM, làm lượng tiền trong lưu thông GIẢM xuống.'
+      ),
+      tf(60, 'ch3',
+        'Hạ lãi suất cho vay là chính sách tiền tệ thắt chặt.',
+        false,
+        'Đáp án: Sai (S). Hạ lãi suất cho vay để kích thích đầu tư, tiêu dùng và tăng cung tiền là chính sách tiền tệ MỞ RỘNG (nới lỏng).'
+      ),
+      tf(61, 'ch3',
+        'Tăng hạn mức tín dụng sẽ tăng vay nợ trong nền kinh tế.',
+        true,
+        'Đáp án: Đúng (Đ). Khi NHTW nới/tăng hạn mức tín dụng (room tín dụng), các NHTM được phép cho vay nhiều hơn, làm tăng quy mô vay nợ trong nền kinh tế.'
+      ),
+
+      // ==================== CHƯƠNG 5: TÀI CHÍNH DOANH NGHIỆP (25 CÂU) ====================
+      tf(62, 'ch5',
+        'Bản chất bên trong của tài chính doanh nghiệp là quan hệ của doanh nghiệp với nhân viên công ty.',
+        false,
+        'Đáp án: Sai (S). Bản chất của TCDN là hệ thống các quan hệ kinh tế dưới hình thái giá trị phát sinh trong quá trình hình thành, phân phối và sử dụng các quỹ tiền tệ của DN (gồm cả quan hệ với Nhà nước, thị trường tài chính, đối tác, cổ đông và nội bộ DN).'
+      ),
+      tf(63, 'ch5',
+        'Tài chính doanh nghiệp là khâu cơ sở, tạo ra giá trị thặng dư cho nền kinh tế.',
+        true,
+        'Đáp án: Đúng (Đ). Doanh nghiệp là tế bào trực tiếp tổ chức sản xuất kinh doanh, tạo ra của cải vật chất và giá trị thặng dư, nên TCDN là khâu cơ sở trong hệ thống tài chính.'
+      ),
+      tf(64, 'ch5',
+        'Mục tiêu của mọi loại hình doanh nghiệp trong nền kinh tế đều là để tạo ra lợi nhuận.',
+        false,
+        'Đáp án: Sai (S). Bên cạnh các doanh nghiệp hoạt động vì lợi nhuận, nền kinh tế còn có các doanh nghiệp công ích, doanh nghiệp xã hội hoạt động chủ yếu vì mục tiêu phục vụ cộng đồng, an sinh.'
+      ),
+      tf(65, 'ch5',
+        'Vốn kinh doanh dù ít cũng phải phát huy hiệu quả nếu người sử dụng biết vay nợ thêm để đủ nguồn vốn.',
+        false,
+        'Đáp án: Sai (S). Việc vay nợ thêm nếu không tính toán hiệu quả sử dụng vốn (ROA thấp hơn lãi suất vay) sẽ làm tăng gánh nặng chi phí tài chính, rủi ro mất khả năng thanh toán và thua lỗ nặng hơn.'
+      ),
+      tf(66, 'ch5',
+        'Nguyên tắc tôn trọng pháp luật nói về việc doanh nghiệp phải hạch toán các khoản mục doanh thu và chi phí theo đúng các nội dung liên quan.',
+        true,
+        'Đáp án: Đúng (Đ). Doanh nghiệp phải tuân thủ luật kế toán, luật thuế và các quy định tài chính khi ghi nhận, hạch toán doanh thu và chi phí.'
+      ),
+      tf(67, 'ch5',
+        'Tiền chỉ có thể tạo ra thêm tiền thông qua quá trình sản xuất kinh doanh.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Ngoài sản xuất kinh doanh, tiền còn có thể sinh lời qua hoạt động tài chính như gửi tiết kiệm, cho vay lấy lãi, đầu tư chứng khoán... Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(68, 'ch5',
+        'Vốn pháp định luôn lớn hơn vốn điều lệ.',
+        false,
+        'Đáp án: Sai (S). Vốn pháp định là mức vốn tối thiểu theo quy định pháp luật để thành lập DN ở một số ngành nghề kinh doanh có điều kiện, nên vốn điều lệ phải LỚN HƠN HOẶC BẰNG vốn pháp định.'
+      ),
+      tf(69, 'ch5',
+        'Vốn điều lệ luôn phải đạt một con số bắt buộc nào đó của NHTW và dự trữ ở NHTW.',
+        false,
+        'Đáp án: Sai (S). Vốn điều lệ là số vốn do các thành viên/cổ đông góp hoặc cam kết góp (dùng cho hoạt động của DN), không bắt buộc nộp dự trữ tại NHTW (đó là quy định dự trữ bắt buộc đối với ngân hàng thương mại).'
+      ),
+      tf(70, 'ch5',
+        'Vốn cố định là vốn luôn duy trì giá trị theo mỗi năm do tổng TSCĐ luôn duy trì theo mỗi năm.',
+        false,
+        'Đáp án: Sai (S). Qua mỗi năm sử dụng, TSCĐ bị hao mòn và trích khấu hao dần nên giá trị còn lại của vốn cố định giảm dần (chuyển dần vào giá trị sản phẩm) chứ không giữ nguyên.'
+      ),
+      tf(71, 'ch5',
+        'Vốn lưu động chính là tiền và không thay đổi hình thái trong quá trình sản xuất kinh doanh.',
+        false,
+        'Đáp án: Sai (S). Vốn lưu động vận động không ngừng và luôn thay đổi hình thái biểu hiện qua các giai đoạn: Tiền → Nguyên vật liệu → Sản phẩm dở dang → Thành phẩm → Tiền.'
+      ),
+      tf(72, 'ch5',
+        'Vốn cố định sẽ tham gia vào nhiều chu kỳ kinh doanh hơn vốn lưu động.',
+        true,
+        'Đáp án: Đúng (Đ). Vốn cố định tham gia vào nhiều chu kỳ sản xuất kinh doanh và luân chuyển giá trị dần từng phần qua khấu hao; còn vốn lưu động luân chuyển toàn bộ giá trị trong một chu kỳ.'
+      ),
+      tf(73, 'ch5',
+        'Hao mòn vô hình là hao mòn xảy ra trên tài sản cố định vô hình.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Hao mòn vô hình là sự giảm giá trị của TSCĐ (kể cả TSCĐ hữu hình như máy móc, thiết bị) do tiến bộ khoa học kỹ thuật làm tài sản bị lỗi thời, lạc hậu. Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(74, 'ch5',
+        'Khi máy móc không phải sử dụng thì sẽ không có hao mòn.',
+        false,
+        'Đáp án: Sai (S). Ngay cả khi không vận hành, máy móc vẫn chịu hao mòn hữu hình do tác động tự nhiên (gỉ sét, oxy hóa) và hao mòn vô hình do công nghệ mới ra đời.'
+      ),
+      tf(75, 'ch5',
+        'Khấu hao ghi nhận sự hao mòn của tài sản để cộng dần giá trị toàn tài sản vào giá bán sản phẩm của 1 năm nào đó.',
+        false,
+        'Đáp án: Sai (S). Khấu hao phân bổ dần giá trị TSCĐ vào chi phí sản xuất kinh doanh qua NHIỀU NĂM (suốt thời gian sử dụng hữu ích của tài sản), không phải cộng toàn bộ vào 1 năm.'
+      ),
+      tf(76, 'ch5',
+        'Chi phí là tất cả các khoản tiền mà DN phải chi ra cho hoạt động SXKD của mình, bất kể có được ghi nhận vào hoá đơn hay không.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ theo khái niệm chi phí kinh tế thực tế của DN; còn việc có hóa đơn hợp lệ hay không chỉ dùng để xét chi phí được trừ khi tính thuế TNDN).'
+      ),
+      tf(77, 'ch5',
+        'Chi phí tiền lương mà đưa trực tiếp cho lực lượng lao động của công ty là chi phí sản xuất trực tiếp.',
+        false,
+        'Đáp án: Sai (S) (theo PDF 2). Lực lượng lao động của công ty gồm nhiều bộ phận (quản lý, bán hàng, bảo vệ, kế toán...); chỉ tiền lương của công nhân trực tiếp tạo ra sản phẩm mới là chi phí SX trực tiếp. Lưu ý: File PDF 1 đánh Đ.'
+      ),
+      tf(78, 'ch5',
+        'Khi khối lượng sản phẩm càng tăng thì chắc chắn chi phí sản xuất trên 1 sản phẩm sẽ càng tăng.',
+        false,
+        'Đáp án: Sai (S). Trong phạm vi công suất, khi sản lượng tăng, định phí bình quân trên 1 sản phẩm giảm xuống nên tổng chi phí SX trên 1 sản phẩm thường GIẢM (lợi thế kinh tế theo quy mô).'
+      ),
+      tf(79, 'ch5',
+        'Chi phí tiếp thị là những chi phí liên quan đến vận chuyển, đóng gói sản phẩm đi bán.',
+        false,
+        'Đáp án: Sai (S). Chi phí tiếp thị (marketing) là chi phí quảng cáo, nghiên cứu thị trường, xúc tiến bán hàng; còn vận chuyển, đóng gói chỉ là một phần khác của chi phí bán hàng.'
+      ),
+      tf(80, 'ch5',
+        'Lương của nhân viên bảo vệ sẽ nằm ở chi phí quản lý hoạt động DN.',
+        true,
+        'Đáp án: Đúng (Đ). Nhân viên bảo vệ trụ sở/công ty không trực tiếp sản xuất hay bán hàng nên lương của họ được hạch toán vào chi phí quản lý doanh nghiệp.'
+      ),
+      tf(81, 'ch5',
+        'Giá thành luôn lớn hơn chi phí thực tế của doanh nghiệp.',
+        false,
+        'Đáp án: Sai (S). Giá thành sản phẩm chỉ tính các chi phí gắn với khối lượng sản phẩm hoàn thành (thường nhỏ hơn tổng chi phí phát sinh trong kỳ nếu còn sản phẩm dở dang hoặc chi phí ngoài sản xuất).'
+      ),
+      tf(82, 'ch5',
+        'Giá thành sản xuất của 1 kỳ nào đó là toàn bộ giá trị hàng tồn kho trong kỳ.',
+        false,
+        'Đáp án: Sai (S). Giá thành sản xuất trong kỳ là tổng chi phí sản xuất (NVL trực tiếp, nhân công trực tiếp, SX chung) tính cho số lượng sản phẩm hoàn thành trong kỳ, không phải toàn bộ hàng tồn kho.'
+      ),
+      tf(83, 'ch5',
+        'Doanh thu bán hàng của DN là toàn bộ số tiền mặt hiện có của doanh nghiệp.',
+        false,
+        'Đáp án: Sai (S). Doanh thu bán hàng là tổng giá trị hàng hóa, dịch vụ đã bán được trong kỳ (gồm cả bán chịu chưa thu tiền); còn tiền mặt hiện có có thể đến từ vốn góp, đi vay hoặc kỳ trước để lại.'
+      ),
+      tf(84, 'ch5',
+        'Doanh thu bán hàng chắc chắn sẽ lớn hơn lượng tiền mặt hiện có của doanh nghiệp.',
+        false,
+        'Đáp án: Sai (S) (câu chỉ có trong PDF 2). Doanh nghiệp có thể vừa huy động vốn chủ sở hữu hoặc vay khoản lớn nên lượng tiền mặt hiện có hoàn toàn có thể lớn hơn doanh thu bán hàng trong kỳ.'
+      ),
+      tf(85, 'ch5',
+        'Lợi nhuận từ hoạt động sản xuất kinh doanh của doanh nghiệp giảm khi ngân hàng tăng lãi khoản cho doanh nghiệp vay.',
+        true,
+        'Đáp án: Đúng (Đ) (theo PDF 1). Lãi vay tăng làm tăng chi phí tài chính, từ đó làm giảm lợi nhuận thuần từ hoạt động kinh doanh của doanh nghiệp. Lưu ý: File PDF 2 đánh S (nếu tách riêng lợi nhuận gộp SXKD với hoạt động tài chính).'
+      ),
+      tf(86, 'ch5',
+        'Tăng lợi nhuận đồng nghĩa với thu nhập của mỗi cổ đông góp vốn sẽ tăng.',
+        true,
+        'Đáp án: Đúng (Đ) (cả 2 file PDF đều chốt Đ). Khi số cổ phần không đổi, lợi nhuận sau thuế tăng làm tăng lợi nhuận trên mỗi cổ phần (EPS) và giá trị/cổ tức của cổ đông.'
+      ),
+
+      // ==================== CHƯƠNG 6: TÀI CHÍNH QUỐC TẾ (14 CÂU) ====================
+      tf(87, 'ch6',
+        'Khi tiền ra khỏi một quốc gia nhưng không có sự trao đổi về hàng thì sẽ không thuộc tài chính quốc tế.',
+        false,
+        'Đáp án: Sai (S). Các dòng tiền dịch chuyển xuyên biên giới không kèm trao đổi hàng hóa như kiều hối, viện trợ quốc tế, đầu tư tài chính (FII), vay nợ nước ngoài... đều thuộc phạm vi tài chính quốc tế.'
+      ),
+      tf(88, 'ch6',
+        'Mối quan hệ tài chính quốc tế đầu tiên trong lịch sử là trao đổi hàng hoá qua các quốc gia dưới hình thức cống nạp.',
+        true,
+        'Đáp án: Đúng (Đ). Trong lịch sử cổ đại, các hình thức cống nạp, bồi thường và trao đổi sơ khai giữa các quốc gia/bộ tộc là tiền thân sớm nhất của quan hệ tài chính quốc tế.'
+      ),
+      tf(89, 'ch6',
+        'Hợp tác về kinh tế là để khai thác triệt để lợi thế cạnh tranh của các khu vực khác nhau.',
+        true,
+        'Đáp án: Đúng (Đ). Mỗi quốc gia/khu vực có lợi thế so sánh riêng (tài nguyên, lao động, vốn, công nghệ); hợp tác kinh tế giúp khai thác và bổ trợ tối đa các lợi thế đó.'
+      ),
+      tf(90, 'ch6',
+        'Một nước càng kém phát triển thì càng cần tránh tham gia vào hợp tác quốc tế để tránh bị thâu tóm.',
+        false,
+        'Đáp án: Sai (S). Các nước đang và kém phát triển càng cần chủ động hội nhập, hợp tác quốc tế hợp lý để tranh thủ nguồn vốn, công nghệ, thị trường và kinh nghiệm quản lý nhằm rút ngắn khoảng cách phát triển.'
+      ),
+      tf(91, 'ch6',
+        'Các quốc gia có quan hệ chính trị tốt thường có các hoạt động đối ngoại tốt.',
+        true,
+        'Đáp án: Đúng (Đ). Quan hệ chính trị tin cậy, ổn định là nền tảng thuận lợi để thúc đẩy ngoại giao, thương mại và hợp tác đầu tư giữa các quốc gia.'
+      ),
+      tf(92, 'ch6',
+        'Nếu Mỹ cấp cho Việt Nam hạn mức xuất khẩu thấp hơn Lào thì có thể coi là Mỹ thiếu tôn trọng chủ quyền của Việt Nam hơn Lào.',
+        false,
+        'Đáp án: Sai (S). Hạn mức xuất nhập khẩu (hạn ngạch) là chính sách thương mại phụ thuộc vào thỏa thuận song phương/đa phương và đặc thù thị trường, không phải hành vi xâm phạm chủ quyền quốc gia.'
+      ),
+      tf(93, 'ch6',
+        'Nếu Mỹ xâm phạm vào hoạt động của Việt Nam mà không xâm phạm vào hoạt động của Trung Quốc thì đó là vi phạm nguyên tắc bình đẳng.',
+        true,
+        'Đáp án: Đúng (Đ). Đối xử phân biệt, không tôn trọng quyền và lợi ích ngang nhau giữa các quốc gia có chủ quyền là vi phạm nguyên tắc bình đẳng trong quan hệ quốc tế.'
+      ),
+      tf(94, 'ch6',
+        'Không có quan hệ tài chính quốc tế nào là không có lợi cho đôi bên trừ viện trợ nước ngoài.',
+        false,
+        'Đáp án: Sai (S). Ngay cả viện trợ nước ngoài (như ODA) cũng mang lại lợi ích nhất định cho nước tài trợ (mở rộng ảnh hưởng chính trị, thúc đẩy xuất khẩu hàng hóa/dịch vụ, nhà thầu của nước tài trợ...).'
+      ),
+      tf(95, 'ch6',
+        'Đầu tư trực tiếp nước ngoài mang lại nhiều quyền kiểm soát doanh nghiệp cho nhà đầu tư hơn là đầu tư gián tiếp nước ngoài.',
+        true,
+        'Đáp án: Đúng (Đ). Trong FDI (đầu tư trực tiếp), nhà đầu tư tham gia trực tiếp quản lý, điều hành doanh nghiệp; còn trong FII/FPI (đầu tư gián tiếp), nhà đầu tư chủ yếu mua chứng khoán hưởng lợi nhuận mà không trực tiếp điều hành.'
+      ),
+      tf(96, 'ch6',
+        'Nhà đầu tư thông qua một quỹ đầu tư để quỹ đó mở một nhà máy ở nước ngoài là đầu tư gián tiếp nước ngoài.',
+        true,
+        'Đáp án: Đúng (Đ). Nhà đầu tư chỉ góp vốn vào quỹ trung gian chứ không trực tiếp đứng ra quản lý, vận hành nhà máy nên với nhà đầu tư đó là đầu tư gián tiếp (FII).'
+      ),
+      tf(97, 'ch6',
+        'Khi đầu tư trực tiếp nước ngoài, nhà đầu tư phải có mặt ở quốc gia đó để vận hành doanh nghiệp.',
+        false,
+        'Đáp án: Sai (S). Nhà đầu tư FDI có quyền kiểm soát và điều hành, nhưng có thể thuê ban giám đốc hoặc cử người đại diện quản lý chứ không bắt buộc bản thân chủ sở hữu phải trực tiếp có mặt tại nước sở tại.'
+      ),
+      tf(98, 'ch6',
+        'ODA là khoản viện trợ không lãi suất, các nước chỉ cần trả gốc, không cần trả lãi.',
+        false,
+        'Đáp án: Sai (S). ODA gồm viện trợ không hoàn lại và vốn vay ưu đãi. Với vốn vay ưu đãi ODA, nước nhận vẫn phải trả cả gốc và lãi (chỉ là lãi suất thấp hơn nhiều so với vay thương mại và thời hạn vay dài).'
+      ),
+      tf(99, 'ch6',
+        'Khi nhận viện trợ từ các nước phát triển, các nước đang phát triển thường sẽ được chuyển giao các công nghệ hiện đại nhất.',
+        false,
+        'Đáp án: Sai (S). Nước tài trợ thường giữ lại công nghệ lõi/hiện đại nhất để bảo vệ lợi thế cạnh tranh, chỉ chuyển giao công nghệ trung bình hoặc công nghệ đã qua giai đoạn đỉnh cao.'
+      ),
+      tf(100, 'ch6',
+        'Một quốc gia được nhận viện trợ càng nhiều sẽ càng phát triển mạnh.',
+        false,
+        'Đáp án: Sai (S). Hiệu quả phát triển phụ thuộc vào năng lực quản lý và sử dụng vốn. Nhận viện trợ quá nhiều nhưng sử dụng kém hiệu quả có thể dẫn đến phụ thuộc kinh tế và gánh nặng nợ công.'
+      )
+    ];
+
+    /* ==========================================================================
+       3. QUẢN LÝ NGÂN HÀNG CÂU HỎI (MẶC ĐỊNH + TỰ THÊM TỪ LOCALSTORAGE)
+       ========================================================================== */
+    const STORAGE_KEY = 'thientoan_tctt_dungsai_custom_v1';
+    let customQuestions = [];
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let userAnswers = {};
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function loadCustomQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        customQuestions = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        customQuestions = [];
+      }
+      updateCustomBadge();
+    }
+
+    function saveCustomQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customQuestions));
+      } catch (e) {
+        showImportStatus('Lỗi lưu trữ: Bộ nhớ trình duyệt đã đầy (hãy giảm dung lượng ảnh tải lên).', 'error');
+      }
+      updateCustomBadge();
+    }
+
+    function updateCustomBadge() {
+      const badge = document.getElementById('customCountBadge');
+      if (badge) badge.textContent = customQuestions.length;
+      const allOpt = document.querySelector('#chapterSelect option[value="all"]');
+      if (allOpt) {
+        const total = DEFAULT_QUESTIONS.length + customQuestions.length;
+        allOpt.textContent = `Tất cả 5 chương TCTT (${total} câu)`;
+      }
+      const customOpt = document.querySelector('#chapterSelect option[value="custom"]');
+      if (customOpt) {
+        customOpt.textContent = `Câu hỏi tự thêm của tôi (${customQuestions.length} câu)`;
+      }
+    }
+
+    function getAllQuestions() {
+      return [...DEFAULT_QUESTIONS, ...customQuestions].map(q => ({
+        ...q,
+        chapterName: q.chapterName || CHAPTER_NAMES[q.chapter] || 'Câu hỏi mở rộng'
+      }));
+    }
+
+    function normalizeText(str) {
+      return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function isDuplicateQuestion(text) {
+      const norm = normalizeText(text);
+      return getAllQuestions().some(q => normalizeText(q.text) === norm);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initQuiz(customList = null) {
+      const chapter = document.getElementById('chapterSelect').value;
+      const countVal = document.getElementById('countSelect').value;
+      let pool = [];
+
+      if (customList) {
+        pool = customList;
+      } else {
+        const allQ = getAllQuestions();
+        if (chapter === 'all') {
+          pool = allQ;
+        } else if (chapter === 'custom') {
+          pool = customQuestions.map(q => ({
+            ...q,
+            chapterName: CHAPTER_NAMES[q.chapter] || 'Câu hỏi tự thêm'
+          }));
+        } else {
+          pool = allQ.filter(q => q.chapter === chapter);
+        }
+
+        pool = shuffleArray(pool);
+        if (countVal !== 'all') {
+          const limit = parseInt(countVal, 10);
+          if (!isNaN(limit) && limit > 0) {
+            pool = pool.slice(0, limit);
+          }
+        }
+      }
+
+      if (pool.length === 0) {
+        currentQuiz = [];
+        document.getElementById('qBadge').textContent = '0 / 0';
+        document.getElementById('qChapter').textContent = 'Chưa có câu hỏi';
+        document.getElementById('qText').textContent = 'Mục này hiện chưa có câu hỏi nào. Hãy bấm "➕ Thêm / Nhập câu hỏi" hoặc chọn chương khác.';
+        document.getElementById('diagramBox').style.display = 'none';
+        document.getElementById('optionsList').innerHTML = '';
+        document.getElementById('explanationBox').classList.remove('show');
+        document.getElementById('mapGrid').innerHTML = '';
+        updateStats();
+        return;
+      }
+
+      // Giữ cố định thứ tự Đúng / Sai cho câu hỏi Đúng-Sai; trộn đáp án với câu 4 lựa chọn
+      currentQuiz = shuffleArray(pool).map(q => ({
+        ...q,
+        shuffledOptions: q.isTrueFalse ? [...q.options] : shuffleArray(q.options)
+      }));
+
+      currentIndex = 0;
+      userAnswers = {};
+
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizWorkspace').style.display = 'grid';
+
+      renderQuestion();
+      renderMap();
+      updateStats();
+    }
+
+    /* ==========================================================================
+       4. HIỂN THỊ CÂU HỎI, XỬ LÝ CHỌN ĐÁP ÁN & CẬP NHẬT GIAO DIỆN
+       ========================================================================== */
+    function renderQuestion() {
+      const q = currentQuiz[currentIndex];
+      if (!q) return;
+
+      const total = currentQuiz.length;
+      document.getElementById('qBadge').textContent = `Câu ${currentIndex + 1} / ${total}`;
+      document.getElementById('qChapter').textContent = q.chapterName;
+      document.getElementById('qText').textContent = q.text;
+
+      const diagramBox = document.getElementById('diagramBox');
+      const diagramContent = document.getElementById('diagramContent');
+      if (q.image) {
+        diagramContent.innerHTML = `<img src="${q.image}" alt="Hình minh họa câu hỏi">`;
+        diagramBox.style.display = 'block';
+      } else {
+        diagramContent.innerHTML = '';
+        diagramBox.style.display = 'none';
+      }
+
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+      const savedAnswer = userAnswers[q.id];
+
+      q.shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+
+        let iconText = '';
+        if (savedAnswer !== undefined) {
+          btn.disabled = true;
+          if (opt.isCorrect) {
+            btn.classList.add('is-correct');
+            iconText = '✓';
+          } else if (savedAnswer.selectedIdx === idx && !opt.isCorrect) {
+            btn.classList.add('is-wrong');
+            iconText = '✗';
+          }
+        }
+
+        const badgeLetter = opt.letter || LETTERS[idx] || String(idx + 1);
+        btn.innerHTML = `
+          <span class="option-letter">${badgeLetter}</span>
+          <span class="option-content">${opt.text}</span>
+          <span class="option-icon">${iconText}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectOption(idx));
+        optionsList.appendChild(btn);
+      });
+
+      const expBox = document.getElementById('explanationBox');
+      const expText = document.getElementById('explanationText');
+      if (savedAnswer !== undefined) {
+        expText.textContent = q.explanation;
+        expBox.classList.add('show');
+      } else {
+        expBox.classList.remove('show');
+      }
+
+      document.getElementById('btnPrev').disabled = currentIndex === 0;
+      const btnNext = document.getElementById('btnNext');
+      if (currentIndex === total - 1) {
+        btnNext.textContent = 'Hoàn thành & Xem điểm ✓';
+      } else {
+        btnNext.textContent = 'Câu tiếp theo →';
+      }
+
+      updateStats();
+      renderMap();
+    }
+
+    function handleSelectOption(selectedIdx) {
+      const q = currentQuiz[currentIndex];
+      if (userAnswers[q.id] !== undefined) return;
+
+      const isCorrect = q.shuffledOptions[selectedIdx].isCorrect;
+      userAnswers[q.id] = { selectedIdx, isCorrect };
+      renderQuestion();
+    }
+
+    function updateStats() {
+      const total = currentQuiz.length;
+      const answeredList = Object.values(userAnswers);
+      const correctCount = answeredList.filter(a => a.isCorrect).length;
+      const wrongCount = answeredList.length - correctCount;
+      const score = total > 0 ? ((correctCount / total) * 10).toFixed(2) : '0.00';
+
+      document.getElementById('statProgress').textContent = total > 0 ? `${currentIndex + 1} / ${total}` : '0 / 0';
+      document.getElementById('statCorrect').textContent = correctCount;
+      document.getElementById('statWrong').textContent = wrongCount;
+      document.getElementById('statScore').textContent = score;
+      document.getElementById('mapAnsweredCount').textContent = `${answeredList.length}/${total} đã làm`;
+    }
+
+    function renderMap() {
+      const mapGrid = document.getElementById('mapGrid');
+      mapGrid.innerHTML = '';
+
+      currentQuiz.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'map-btn';
+        btn.textContent = idx + 1;
+
+        const ans = userAnswers[q.id];
+        if (idx === currentIndex) {
+          btn.classList.add('current');
+        } else if (ans) {
+          btn.classList.add(ans.isCorrect ? 'correct' : 'wrong');
+        }
+
+        btn.addEventListener('click', () => {
+          currentIndex = idx;
+          renderQuestion();
+        });
+        mapGrid.appendChild(btn);
+      });
+    }
+
+    function showSummary() {
+      const total = currentQuiz.length;
+      const answeredList = Object.values(userAnswers);
+      const correctCount = answeredList.filter(a => a.isCorrect).length;
+      const wrongCount = answeredList.length - correctCount;
+      const score = total > 0 ? ((correctCount / total) * 10).toFixed(2) : '0.00';
+
+      document.getElementById('summaryScore').textContent = `${score} / 10`;
+      document.getElementById('sumTotal').textContent = total;
+      document.getElementById('sumCorrect').textContent = correctCount;
+      document.getElementById('sumWrong').textContent = wrongCount;
+
+      const msg = parseFloat(score) >= 8
+        ? 'Xuất sắc! Bạn nắm rất vững kiến thức Tài chính - Tiền tệ!'
+        : parseFloat(score) >= 5
+          ? 'Khá tốt! Hãy ôn lại những câu sai để đạt điểm tối đa nhé.'
+          : 'Cần ôn tập thêm! Bấm nút bên dưới để luyện lại các câu làm sai ngay.';
+      document.getElementById('summaryMessage').textContent = msg;
+
+      const wrongQuestions = currentQuiz.filter(q => userAnswers[q.id] && !userAnswers[q.id].isCorrect);
+      const btnReviewWrong = document.getElementById('btnReviewWrong');
+      btnReviewWrong.style.display = wrongQuestions.length > 0 ? 'inline-flex' : 'none';
+
+      document.getElementById('quizWorkspace').style.display = 'none';
+      document.getElementById('summaryCard').classList.add('show');
+    }
+
+    /* ==========================================================================
+       5. GẮN SỰ KIỆN ĐIỀU KHIỂN, ZOOM ẢNH & MODAL NHẬP CÂU HỎI
+       ========================================================================== */
+    document.getElementById('chapterSelect').addEventListener('change', () => initQuiz());
+    document.getElementById('countSelect').addEventListener('change', () => initQuiz());
+    document.getElementById('btnShuffle').addEventListener('click', () => initQuiz());
+    document.getElementById('btnNewQuiz').addEventListener('click', () => initQuiz());
+    document.getElementById('btnFinish').addEventListener('click', showSummary);
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      if (currentIndex < currentQuiz.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    document.getElementById('btnBackQuiz').addEventListener('click', () => {
+      document.getElementById('summaryCard').classList.remove('show');
+      document.getElementById('quizWorkspace').style.display = 'grid';
+    });
+
+    document.getElementById('btnReviewWrong').addEventListener('click', () => {
+      const wrongQuestions = currentQuiz.filter(q => userAnswers[q.id] && !userAnswers[q.id].isCorrect);
+      if (wrongQuestions.length > 0) {
+        initQuiz(wrongQuestions);
+      }
+    });
+
+    const zoomModal = document.getElementById('zoomModal');
+    const modalSvgWrap = document.getElementById('modalSvgWrap');
+
+    document.getElementById('diagramBox').addEventListener('click', () => {
+      const q = currentQuiz[currentIndex];
+      if (!q || !q.image) return;
+      modalSvgWrap.innerHTML = `<img src="${q.image}" style="max-width:100%; display:block; margin:12px auto 0; border-radius:8px;" alt="Phóng to hình minh họa">`;
+      zoomModal.classList.add('show');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      zoomModal.classList.remove('show');
+    });
+
+    zoomModal.addEventListener('click', (e) => {
+      if (e.target === zoomModal) zoomModal.classList.remove('show');
+    });
+
+    // --- LOGIC MODAL THÊM / NHẬP CÂU HỎI ---
+    const importModal = document.getElementById('importModal');
+    const importStatus = document.getElementById('importStatus');
+
+    function showImportStatus(msg, type) {
+      importStatus.textContent = msg;
+      importStatus.className = `import-status ${type}`;
+    }
+
+    document.getElementById('btnOpenImport').addEventListener('click', () => {
+      importStatus.className = 'import-status';
+      updateCustomBadge();
+      importModal.classList.add('show');
+    });
+
+    document.getElementById('btnCloseImport').addEventListener('click', () => {
+      importModal.classList.remove('show');
+    });
+
+    importModal.addEventListener('click', (e) => {
+      if (e.target === importModal) importModal.classList.remove('show');
+    });
+
+    document.getElementById('tabBulk').addEventListener('click', () => {
+      document.getElementById('tabBulk').classList.add('active');
+      document.getElementById('tabSingle').classList.remove('active');
+      document.getElementById('panelBulk').style.display = 'block';
+      document.getElementById('panelSingle').style.display = 'none';
+      importStatus.className = 'import-status';
+    });
+
+    document.getElementById('tabSingle').addEventListener('click', () => {
+      document.getElementById('tabSingle').classList.add('active');
+      document.getElementById('tabBulk').classList.remove('active');
+      document.getElementById('panelSingle').style.display = 'block';
+      document.getElementById('panelBulk').style.display = 'none';
+      importStatus.className = 'import-status';
+    });
+
+    // Hỗ trợ dán hàng loạt cả dạng Đúng/Sai (Đáp án: Đ/S) lẫn trắc nghiệm A/B/C/D hoặc JSON
+    function parseBulkQuestions(rawText, defaultChapter) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return [];
+
+      if (trimmed.startsWith('[')) {
+        try {
+          const arr = JSON.parse(trimmed);
+          if (Array.isArray(arr)) {
+            return arr.filter(item => item && item.text && Array.isArray(item.options) && item.options.length >= 2)
+              .map(item => ({
+                chapter: item.chapter || defaultChapter,
+                isTrueFalse: Boolean(item.isTrueFalse),
+                text: String(item.text).trim(),
+                options: item.options.slice(0, 4).map(o => ({
+                  letter: o.letter,
+                  text: String(o.text || o).trim(),
+                  isCorrect: Boolean(o.isCorrect)
+                })),
+                explanation: item.explanation ? String(item.explanation).trim() : 'Chưa có giải thích chi tiết.'
+              }));
+          }
+        } catch (e) { /* Chuyển sang parse Text */ }
+      }
+
+      const blocks = trimmed.split(/\n\s*\n+/);
+      const parsed = [];
+
+      blocks.forEach(block => {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) return;
+
+        let qText = '';
+        const opts = [];
+        let ansRaw = '';
+        let explanation = 'Chưa có giải thích chi tiết.';
+
+        lines.forEach(line => {
+          const optMatch = line.match(/^([A-Da-d])[\.\)\:]\s*(.+)$/);
+          const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[:\-]?\s*(Đúng|Dung|Sai|Đ|D|S|[A-Da-d])/i);
+          const expMatch = line.match(/^(?:Giải thích|Giai thich|Note)\s*[:\-]?\s*(.+)$/i);
+
+          if (ansMatch) {
+            ansRaw = ansMatch[1].toUpperCase();
+          } else if (expMatch) {
+            explanation = expMatch[1].trim();
+          } else if (optMatch && opts.length < 4) {
+            opts.push({ letter: optMatch[1].toUpperCase(), text: optMatch[2].trim() });
+          } else if (opts.length === 0) {
+            const cleanQ = line.replace(/^(?:Câu|Cau)\s*\d*\s*[:\.\-]?\s*/i, '');
+            qText += (qText ? ' ' : '') + cleanQ;
+          }
+        });
+
+        if (qText && opts.length === 4 && ['A', 'B', 'C', 'D'].includes(ansRaw)) {
+          parsed.push({
+            chapter: defaultChapter,
+            isTrueFalse: false,
+            text: qText,
+            options: opts.map(o => ({ text: o.text, isCorrect: o.letter === ansRaw })),
+            explanation
+          });
+        } else if (qText && opts.length === 0 && ['Đ', 'D', 'ĐÚNG', 'DUNG', 'S', 'SAI'].includes(ansRaw)) {
+          const isTrue = ['Đ', 'D', 'ĐÚNG', 'DUNG'].includes(ansRaw);
+          parsed.push({
+            chapter: defaultChapter,
+            isTrueFalse: true,
+            text: qText,
+            options: [
+              { letter: 'Đ', text: 'Đúng (Đ)', isCorrect: isTrue },
+              { letter: 'S', text: 'Sai (S)', isCorrect: !isTrue }
+            ],
+            explanation
+          });
+        }
+      });
+
+      return parsed;
+    }
+
+    document.getElementById('btnImportBulk').addEventListener('click', () => {
+      const rawText = document.getElementById('bulkInput').value;
+      const chapter = document.getElementById('bulkChapter').value;
+      const items = parseBulkQuestions(rawText, chapter);
+
+      if (items.length === 0) {
+        showImportStatus('Không nhận diện được câu hỏi hợp lệ. Hãy dán theo mẫu Đúng/Sai (Câu / Đáp án: Đ hoặc S) hoặc trắc nghiệm 4 đáp án.', 'error');
+        return;
+      }
+
+      let added = 0;
+      let skipped = 0;
+      let nextId = Date.now();
+
+      items.forEach(item => {
+        if (isDuplicateQuestion(item.text)) {
+          skipped++;
+        } else {
+          customQuestions.push({ id: nextId++, ...item });
+          added++;
+        }
+      });
+
+      saveCustomQuestions();
+      document.getElementById('bulkInput').value = '';
+      showImportStatus(`Đã thêm thành công ${added} câu hỏi mới${skipped > 0 ? ` (tự động bỏ qua ${skipped} câu trùng lặp)` : ''}!`, 'success');
+      initQuiz();
+    });
+
+    document.getElementById('btnAddSingle').addEventListener('click', () => {
+      const chapter = document.getElementById('singleChapter').value;
+      const text = document.getElementById('singleText').value.trim();
+      const isTrue = document.getElementById('singleCorrect').value === 'true';
+      const explanation = document.getElementById('singleExp').value.trim() || 'Chưa có giải thích chi tiết.';
+      const fileInput = document.getElementById('singleImage');
+
+      if (!text) {
+        showImportStatus('Vui lòng nhập nội dung câu hỏi nhận định.', 'error');
+        return;
+      }
+      if (isDuplicateQuestion(text)) {
+        showImportStatus('Câu hỏi này đã tồn tại trong ngân hàng đề (trùng lặp).', 'error');
+        return;
+      }
+
+      const saveItem = (imageDataUrl = null) => {
+        customQuestions.push({
+          id: Date.now(),
+          chapter,
+          isTrueFalse: true,
+          text,
+          image: imageDataUrl,
+          options: [
+            { letter: 'Đ', text: 'Đúng (Đ)', isCorrect: isTrue },
+            { letter: 'S', text: 'Sai (S)', isCorrect: !isTrue }
+          ],
+          explanation
+        });
+        saveCustomQuestions();
+        document.getElementById('singleText').value = '';
+        document.getElementById('singleExp').value = '';
+        fileInput.value = '';
+        showImportStatus('Đã lưu thành công 1 câu hỏi Đúng/Sai mới vào ngân hàng đề!', 'success');
+        initQuiz();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveItem(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveItem(null);
+      }
+    });
+
+    document.getElementById('btnClearCustom').addEventListener('click', () => {
+      if (customQuestions.length === 0) {
+        showImportStatus('Hiện không có câu hỏi tự thêm nào để xóa.', 'error');
+        return;
+      }
+      customQuestions = [];
+      saveCustomQuestions();
+      showImportStatus('Đã xóa toàn bộ các câu hỏi tự thêm. 100 câu hỏi mặc định vẫn được giữ nguyên.', 'success');
+      initQuiz();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCustomQuestions();
+      initQuiz();
+    });
+  </script>
+</body>
+</html>
